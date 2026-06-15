@@ -1,0 +1,58 @@
+import { Navigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+
+export function ProtectedRoute({ children }) {
+  const { currentUser, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-cyan-800"></div>
+      </div>
+    );
+  }
+
+  if (!currentUser) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
+}
+
+export function AdminOnlyRoute({ children }) {
+  const { currentUser, isAdmin, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-cyan-800"></div>
+      </div>
+    );
+  }
+
+  // Only allow if user is logged in with admin email
+  if (!currentUser || !isAdmin) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
+}
+
+export function AdminRoute({ children }) {
+  const { currentUser, isAdmin, adminCodeVerified, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-cyan-800"></div>
+      </div>
+    );
+  }
+
+  // Allow access if user entered the admin code OR is logged in as admin
+  if (!adminCodeVerified && !(currentUser && isAdmin)) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
+}
