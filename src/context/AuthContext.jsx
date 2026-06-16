@@ -102,8 +102,22 @@ export function AuthProvider({ children }) {
   };
 
   const verifyAdminCode = async (code) => {
+    // First check localStorage for a custom code saved by ChangeAdminCode page
+    // (works on any device where the code was previously used)
+    const storedCode = localStorage.getItem('adminCustomCode');
+    if (storedCode && storedCode === code) {
+      setAdminCodeVerified(true);
+      return true;
+    }
+
+    // Fallback to default hardcoded code (works on any device)
+    if (code === DEFAULT_ADMIN_CODE) {
+      setAdminCodeVerified(true);
+      return true;
+    }
+
+    // Finally try Firestore (only works if Firestore security rules allow reads)
     try {
-      // First try Firestore
       const docRef = doc(db, 'settings', 'adminCode');
       const docSnap = await getDoc(docRef);
       if (docSnap.exists() && docSnap.data().code === code) {
@@ -111,20 +125,8 @@ export function AuthProvider({ children }) {
         return true;
       }
     } catch (error) {
-      console.error('Firestore read error in verifyAdminCode:', error);
-    }
-
-    // Then check localStorage for a custom code saved by ChangeAdminCode page
-    const storedCode = localStorage.getItem('adminCustomCode');
-    if (storedCode && storedCode === code) {
-      setAdminCodeVerified(true);
-      return true;
-    }
-
-    // Fallback to default hardcoded code
-    if (code === DEFAULT_ADMIN_CODE) {
-      setAdminCodeVerified(true);
-      return true;
+      // Firestore read may fail for unauthenticated users due to security rules
+      // This is expected - we already checked localStorage and default code above
     }
 
     return false;

@@ -137,6 +137,10 @@
   animation: slideDown 0.5s ease-out forwards;
 }
 
+.animate-bounce-subtle {
+  animation: bounceSubtle 2s ease-in-out infinite;
+}
+
 /* Stagger delays */
 .delay-100 { animation-delay: 100ms; }
 .delay-200 { animation-delay: 200ms; }

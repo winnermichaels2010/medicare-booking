@@ -3,6 +3,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
 import Navbar from './components/Navbar';
+import BackToTop from './components/BackToTop';
 import Footer from './components/Footer';
 import Home from './pages/Home';
 import About from './pages/About';
@@ -73,6 +74,7 @@ function App() {
               </Routes>
             </main>
             <Footer />
+            <BackToTop />
           </div>
         </NotificationProvider>
       </AuthProvider>

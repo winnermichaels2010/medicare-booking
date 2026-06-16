@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -15,6 +15,67 @@ export default function Navbar() {
   const { darkMode, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
+  const adminInputRef = useRef(null);
+  const mobileMenuRef = useRef(null);
+  const hamburgerBtnRef = useRef(null);
+  const adminBtnRef = useRef(null);
+
+  // Close mobile menu on scroll or click outside
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleScroll = () => {
+      setIsOpen(false);
+    };
+
+    const handleClickOutside = (e) => {
+      // Ignore clicks on the hamburger button itself
+      if (hamburgerBtnRef.current && hamburgerBtnRef.current.contains(e.target)) return;
+      if (mobileMenuRef.current && !mobileMenuRef.current.contains(e.target)) {
+        setIsOpen(false);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    // Use mousedown to fire before click events
+    document.addEventListener('mousedown', handleClickOutside);
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isOpen]);
+
+  // Close admin input when clicking outside
+  useEffect(() => {
+    if (!showAdminInput) return;
+
+    const handleClickOutsideAdminInput = (e) => {
+      // Ignore clicks on the "Enter Admin Code" button itself
+      if (adminBtnRef.current && adminBtnRef.current.contains(e.target)) return;
+      if (adminInputRef.current && !adminInputRef.current.contains(e.target)) {
+        setShowAdminInput(false);
+        setAdminCode('');
+        setAdminCodeError('');
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutsideAdminInput);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutsideAdminInput);
+    };
+  }, [showAdminInput]);
+
+  // Close mobile menu when admin input opens
+  useEffect(() => {
+    if (showAdminInput) setIsOpen(false);
+  }, [showAdminInput]);
+
+  // Close admin input when mobile menu opens
+  useEffect(() => {
+    if (isOpen) setShowAdminInput(false);
+  }, [isOpen]);
 
   const handleAdminCodeSubmit = async (e) => {
     e.preventDefault();
@@ -94,7 +155,7 @@ export default function Navbar() {
                 <Link
                   key={link.name}
                   to={link.path}
-                  className={`transition-colors cursor-pointer ${
+                  className={`relative transition-colors cursor-pointer nav-link-hover ${
                     isActive
                       ? darkMode
                         ? 'text-cyan-300 font-semibold border-b-2 border-cyan-300'
@@ -124,7 +185,11 @@ export default function Navbar() {
             {/* Admin Button - only show when no user is logged in AND admin is not active */}
             {!currentUser && !adminCodeVerified && (
               <button
-                onClick={() => setShowAdminInput(!showAdminInput)}
+                ref={adminBtnRef}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowAdminInput(!showAdminInput);
+                }}
                 className={`px-4 py-2 rounded-lg transition-colors cursor-pointer ${
                   darkMode
                     ? 'bg-cyan-700 text-white hover:bg-cyan-600'
@@ -135,7 +200,7 @@ export default function Navbar() {
               </button>
             )}
 
-            {/* User & Logout */}
+            {/* User & Logout on Desktop */}
             {currentUser && !isAdminActive && (
               <div className="flex items-center space-x-4">
                 <span className={`text-sm ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
@@ -143,7 +208,7 @@ export default function Navbar() {
                 </span>
                 <button
                   onClick={handleLogout}
-                  className={`px-4 py-2 rounded-lg transition-colors cursor-pointer ${
+                  className={`px-4 py-2 rounded-lg transition-colors cursor-pointer logout-btn ${
                     darkMode
                       ? 'bg-red-600 text-white hover:bg-red-500'
                       : 'bg-red-500 text-white hover:bg-red-600'
@@ -154,7 +219,7 @@ export default function Navbar() {
               </div>
             )}
 
-            {/* Admin Logout */}
+            {/* Admin Logout on Desktop */}
             {isAdminActive && (
               <div className="flex items-center space-x-4">
                 <span className={`text-sm ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
@@ -164,7 +229,7 @@ export default function Navbar() {
                 </span>
                 <button
                   onClick={handleLogout}
-                  className={`px-4 py-2 rounded-lg transition-colors cursor-pointer ${
+                  className={`px-4 py-2 rounded-lg transition-colors cursor-pointer logout-btn ${
                     darkMode
                       ? 'bg-red-600 text-white hover:bg-red-500'
                       : 'bg-red-500 text-white hover:bg-red-600'
@@ -189,7 +254,11 @@ export default function Navbar() {
               {darkMode ? <HiSun size={20} /> : <HiMoon size={20} />}
             </button>
             <button
-              onClick={() => setIsOpen(!isOpen)}
+              ref={hamburgerBtnRef}
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsOpen(!isOpen);
+              }}
               className={`p-2 rounded-lg cursor-pointer ${darkMode ? 'text-white' : 'text-gray-600'}`}
             >
               {isOpen ? <HiX size={24} /> : <HiMenu size={24} />}
@@ -197,12 +266,17 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Admin Code Input */}
+        {/* Admin Code Input Area */}
         {showAdminInput && (
-          <div className="pb-4">
-          
-            <form onSubmit={handleAdminCodeSubmit} className="flex gap-2">
-            
+          <div
+            ref={adminInputRef}
+            className={`pb-4 px-4 -mx-4 sm:px-0 sm:-mx-0 rounded-b-lg ${
+              darkMode
+                ? 'bg-[#151A2E] border border-cyan-900/30'
+                : 'bg-gray-50 border border-gray-200 shadow-inner'
+            }`}
+          >
+            <form onSubmit={handleAdminCodeSubmit} className="flex flex-col sm:flex-row gap-2 pt-3">
               <input
                 type="password"
                 value={adminCode}
@@ -214,23 +288,26 @@ export default function Navbar() {
                     : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
                 }`}
               />
-              <button
-                type="submit"
-                className="px-4 py-2 bg-cyan-700 text-white rounded-lg hover:bg-cyan-600 transition-colors cursor-pointer"
-              >
-                Submit
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setShowAdminInput(false);
-                  setAdminCode('');
-                  setAdminCodeError('');
-                }}
-                className="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors cursor-pointer"
-              >
-                Cancel
-              </button>
+              <div className="flex gap-2">
+                <button
+                  type="submit"
+                  disabled={adminCodeLoading}
+                  className="flex-1 sm:flex-none px-4 py-2 bg-cyan-700 text-white rounded-lg hover:bg-cyan-600 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {adminCodeLoading ? 'Verifying...' : 'Submit'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAdminInput(false);
+                    setAdminCode('');
+                    setAdminCodeError('');
+                  }}
+                  className="flex-1 sm:flex-none px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
             </form>
             {adminCodeError && (
               <p className="mt-2 text-red-500 text-sm">{adminCodeError}</p>
@@ -240,7 +317,14 @@ export default function Navbar() {
 
         {/* Mobile Menu */}
         {isOpen && (
-          <div className={`md:hidden pb-4 ${darkMode ? 'bg-[#0F172A]' : 'bg-white'}`}>
+          <div
+            ref={mobileMenuRef}
+            className={`md:hidden pb-4 ${
+              darkMode
+                ? 'bg-[#0F172A] border-t border-cyan-900/30'
+                : 'bg-white border-t border-gray-200'
+            }`}
+          >
             {navLinks.map((link) => {
               const isActive = location.pathname === link.path;
               return (
@@ -262,28 +346,37 @@ export default function Navbar() {
                 </Link>
               );
             })}
+
+            {/* Mobile Enter Admin Code button */}
             {!currentUser && !isAdminActive && (
               <button
-                onClick={() => {
+                onClick={(e) => {
+                  e.stopPropagation();
                   setShowAdminInput(!showAdminInput);
                   setIsOpen(false);
                 }}
-                className={`block w-full text-left py-2 px-4 transition-colors cursor-pointer ${
+                className={`block w-full text-left py-2 px-4 transition-colors cursor-pointer admin-code-mobile-btn ${
                   darkMode
-                    ? 'text-cyan-300 hover:text-cyan-200'
-                    : 'text-cyan-800 hover:text-cyan-900'
+                    ? 'text-cyan-300 hover:text-cyan-200 bg-cyan-900/20'
+                    : 'text-cyan-800 hover:text-cyan-900 bg-cyan-50'
                 }`}
               >
                 Enter Admin Code
               </button>
             )}
+
+            {/* Mobile Logout button */}
             {(isAdminActive || currentUser) && (
               <button
                 onClick={() => {
                   handleLogout();
                   setIsOpen(false);
                 }}
-                className="block w-full text-left py-2 px-4 text-red-500 hover:text-red-600 transition-colors cursor-pointer"
+                className={`block w-full text-left py-2 px-4 transition-colors cursor-pointer logout-mobile-btn ${
+                  darkMode
+                    ? 'text-white bg-red-600 hover:bg-red-500'
+                    : 'text-white bg-red-500 hover:bg-red-600'
+                }`}
               >
                 Logout
               </button>
