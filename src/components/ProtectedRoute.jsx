@@ -20,7 +20,7 @@ export function ProtectedRoute({ children }) {
 }
 
 export function AdminOnlyRoute({ children }) {
-  const { currentUser, isAdmin, loading } = useAuth();
+  const { currentUser, isAdmin, adminCodeVerified, loading } = useAuth();
 
   if (loading) {
     return (
@@ -30,8 +30,9 @@ export function AdminOnlyRoute({ children }) {
     );
   }
 
-  // Only allow if user is logged in with admin email
-  if (!currentUser || !isAdmin) {
+  // Allow if user is logged in with admin email OR has adminCodeVerified active
+  // (adminCodeVerified handles the race condition when adminLogin sets it before isAdmin updates)
+  if (!currentUser || (!isAdmin && !adminCodeVerified)) {
     return <Navigate to="/login" replace />;
   }
 

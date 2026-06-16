@@ -8,6 +8,7 @@ import { FaUser, FaCalendarAlt, FaClock, FaSpinner, FaTrash } from 'react-icons/
 export default function Dashboard() {
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState('');
   const { currentUser, userData } = useAuth();
   const { darkMode } = useTheme();
 
@@ -18,20 +19,27 @@ export default function Dashboard() {
   }, [currentUser]);
 
   const fetchAppointments = async () => {
+    setFetchError('');
     try {
       const q = query(
         collection(db, 'appointments'),
-        where('userId', '==', currentUser.uid),
-        orderBy('createdAt', 'desc')
+        where('userId', '==', currentUser.uid)
       );
       const snapshot = await getDocs(q);
       const apps = snapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data()
       }));
+      // Sort by createdAt descending client-side (avoids Firestore composite index requirement)
+      apps.sort((a, b) => {
+        const aTime = a.createdAt?.toDate?.()?.getTime() || a.createdAt?.seconds * 1000 || 0;
+        const bTime = b.createdAt?.toDate?.()?.getTime() || b.createdAt?.seconds * 1000 || 0;
+        return bTime - aTime;
+      });
       setAppointments(apps);
     } catch (err) {
       console.error('Error fetching appointments:', err);
+      setFetchError('Failed to load your appointments. Please try again later.');
     } finally {
       setLoading(false);
     }

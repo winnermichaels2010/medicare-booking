@@ -13,7 +13,7 @@ export default function AdminDashboard() {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('appointments');
-  const { currentUser, isAdmin } = useAuth();
+  const { currentUser, isAdmin, adminCodeVerified } = useAuth();
   const { darkMode } = useTheme();
   const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications();
   const navigate = useNavigate();
@@ -134,7 +134,7 @@ export default function AdminDashboard() {
             Admin{' '}
             <span className={darkMode ? 'text-cyan-300' : 'text-cyan-800'}>Dashboard</span>
           </h1>
-          {isAdmin ? (
+          {currentUser && (isAdmin || adminCodeVerified) ? (
             <button
               onClick={() => navigate('/change-admin-code')}
               className="flex items-center space-x-2 px-4 py-2 bg-cyan-800 text-white rounded-lg hover:bg-cyan-700 transition-colors cursor-pointer"

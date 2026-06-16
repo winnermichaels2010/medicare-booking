@@ -121,7 +121,7 @@ export default function Navbar() {
   if (isAdminActive) {
     navLinks.push({ name: 'Admin Dashboard', path: '/admin' });
     navLinks.push({ name: 'Manage Slots', path: '/manage-slots' });
-    if (currentUser && isAdmin) {
+    if (currentUser && (isAdmin || adminCodeVerified)) {
       navLinks.push({ name: 'Change Code', path: '/change-admin-code' });
     }
   } else if (currentUser) {
@@ -192,8 +192,8 @@ export default function Navbar() {
                 }}
                 className={`px-4 py-2 rounded-lg transition-colors cursor-pointer ${
                   darkMode
-                    ? 'bg-cyan-700 text-white hover:bg-cyan-600'
-                    : 'bg-cyan-800 text-white hover:bg-cyan-700'
+                    ? 'bg-indigo-600 text-white hover:bg-indigo-500'
+                    : 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white hover:from-indigo-500 hover:to-purple-500 shadow-md'
                 }`}
               >
                 Enter Admin Code
