@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { FcGoogle } from 'react-icons/fc';
-import { FaUserMd, FaEnvelope, FaLock } from 'react-icons/fa';
+import { FaUserMd, FaEnvelope, FaLock, FaInfoCircle } from 'react-icons/fa';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -11,7 +11,8 @@ export default function Login() {
   const [isAdminMode, setIsAdminMode] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { loginWithGoogle, adminLogin } = useAuth();
+  const [infoMessage, setInfoMessage] = useState('');
+  const { loginWithGoogle, adminLogin, adminCodeVerified } = useAuth();
   const { darkMode } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
@@ -20,6 +21,9 @@ export default function Login() {
     if (location.state?.isAdminLogin || location.state?.redirectToChangeCode) {
       setIsAdminMode(true);
     }
+    if (location.state?.fromAdminCode) {
+      setInfoMessage('Admin code verified! Sign in below to access the admin dashboard.');
+    }
   }, [location]);
 
   const handleGoogleSignIn = async () => {
@@ -27,7 +31,12 @@ export default function Login() {
       setError('');
       setLoading(true);
       await loginWithGoogle();
-      navigate('/dashboard');
+      // If coming from admin code verification, go to admin dashboard
+      if (location.state?.fromAdminCode || adminCodeVerified) {
+        navigate('/admin');
+      } else {
+        navigate('/dashboard');
+      }
     } catch (err) {
       setError('Failed to sign in with Google. Please try again.');
     } finally {
@@ -63,11 +72,11 @@ export default function Login() {
       darkMode ? 'bg-[#0F172A] text-white' : 'bg-[#F8FAFC] text-gray-900'
     }`}>
       <div className="min-h-[80vh] flex items-center justify-center px-4">
-        <div className={`w-full max-w-md p-8 rounded-xl ${
+        <div className={`w-full max-w-md p-8 rounded-xl opacity-0-init animate-fadeInUp ${
           darkMode ? 'bg-[#1A1A2E]' : 'bg-white shadow-lg'
         }`}>
           <div className="text-center mb-8">
-            <FaUserMd className={`text-4xl mx-auto mb-4 ${
+            <FaUserMd className={`text-4xl mx-auto mb-4 animate-float ${
               darkMode ? 'text-cyan-300' : 'text-cyan-800'
             }`} />
             <h1 className="text-2xl font-bold">
@@ -77,6 +86,13 @@ export default function Login() {
               {isAdminMode ? 'Sign in with admin credentials' : 'Sign in to book your appointment'}
             </p>
           </div>
+
+          {infoMessage && (
+            <div className="mb-4 p-4 bg-cyan-100 text-cyan-800 rounded-lg text-sm flex items-center space-x-2">
+              <FaInfoCircle className="flex-shrink-0" />
+              <span>{infoMessage}</span>
+            </div>
+          )}
 
           {error && (
             <div className="mb-4 p-3 bg-red-100 text-red-700 rounded-lg text-sm">
@@ -166,16 +182,20 @@ export default function Login() {
                 {loading ? 'Signing in...' : 'Sign In as Admin'}
               </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setIsAdminMode(false);
-                  setError('');
-                }}
-                className="w-full text-center text-sm text-cyan-800 hover:text-cyan-900 transition-colors cursor-pointer"
-              >
-                Back to patient login
-              </button>
+              {!adminCodeVerified && (
+                <div className="text-center mt-6">
+                  <button
+                    type="button"
+                    onClick={() => setIsAdminMode(false)}
+                    className={`text-sm transition-colors hover:underline cursor-pointer ${
+                      darkMode ? 'text-cyan-300 hover:text-cyan-200' : 'text-cyan-800 hover:text-cyan-700'
+                    }`}
+                  >
+                    ← Back to Patient Login
+                  </button>
+                </div>
+              )}
+
             </form>
           )}
         </div>

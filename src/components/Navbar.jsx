@@ -26,7 +26,12 @@ export default function Navbar() {
       setShowAdminInput(false);
       setAdminCode('');
       setAdminCodeError('');
-      navigate('/admin');
+      // If not logged in, redirect to login first so Firestore queries work
+      if (!currentUser) {
+        navigate('/login', { state: { fromAdminCode: true } });
+      } else {
+        navigate('/admin');
+      }
     } else {
       setAdminCodeError('Invalid admin code. Please try again.');
     }
@@ -66,20 +71,20 @@ export default function Navbar() {
   }
 
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 transition-colors ${
+    <nav className={`fixed top-0 left-0 right-0 z-50 transition-colors animate-slideDown ${
       darkMode ? 'bg-[#0F172A] border-b border-cyan-900/30' : 'bg-white shadow-md'
     }`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <Link to="/" className="flex items-center space-x-2 cursor-pointer">
+          {/* Logo - no longer links to home */}
+          <div className="flex items-center space-x-2 cursor-pointer">
             <FaUserMd className={`text-2xl ${darkMode ? 'text-cyan-300' : 'text-cyan-800'}`} />
             <span className={`text-xl font-bold ${
               darkMode ? 'text-white' : 'text-gray-800'
             }`}>
               Medicare Booking
             </span>
-          </Link>
+          </div>
 
           {/* Desktop Nav */}
           <div className="hidden md:flex items-center space-x-6">
@@ -126,7 +131,7 @@ export default function Navbar() {
                     : 'bg-cyan-800 text-white hover:bg-cyan-700'
                 }`}
               >
-                Am an Admin
+                Enter Admin Code
               </button>
             )}
 
@@ -202,7 +207,7 @@ export default function Navbar() {
                 type="password"
                 value={adminCode}
                 onChange={(e) => setAdminCode(e.target.value)}
-                placeholder="Enter the Admin Code"
+                placeholder="Enter the Admin Code if you're an admin"
                 className={`flex-1 px-4 py-2 rounded-lg border ${
                   darkMode
                     ? 'bg-gray-800 border-gray-700 text-white placeholder-gray-400'
@@ -269,7 +274,7 @@ export default function Navbar() {
                     : 'text-cyan-800 hover:text-cyan-900'
                 }`}
               >
-                Am an Admin
+                Enter Admin Code
               </button>
             )}
             {(isAdminActive || currentUser) && (

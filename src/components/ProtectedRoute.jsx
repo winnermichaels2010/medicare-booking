@@ -49,8 +49,10 @@ export function AdminRoute({ children }) {
     );
   }
 
-  // Allow access if user entered the admin code OR is logged in as admin
-  if (!adminCodeVerified && !(currentUser && isAdmin)) {
+  // Allow access if:
+  // 1. User entered the admin code AND is logged in (Firestore needs auth), OR
+  // 2. User is logged in as admin email
+  if (!(adminCodeVerified && currentUser) && !(currentUser && isAdmin)) {
     return <Navigate to="/login" replace />;
   }
 

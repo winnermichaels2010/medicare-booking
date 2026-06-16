@@ -184,8 +184,8 @@ export default function ManageSlots() {
             Times: 7:00 AM, 9:00 AM, 11:00 AM, 1:00 PM, 3:00 PM, 5:00 PM (2-hour gaps).
             Existing slots will be skipped.
           </p>
-          <div className="flex items-end gap-4">
-            <div className="w-32">
+          <div className="flex flex-col sm:flex-row items-start sm:items-end gap-4">
+            <div className="w-full sm:w-32">
               <label className="block text-sm font-medium mb-1">Number of Days</label>
               <input
                 type="number"
