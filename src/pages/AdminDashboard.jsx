@@ -4,7 +4,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useNotifications } from '../context/NotificationContext';
 import { db } from '../firebase/firebase';
 import { collection, query, getDocs, doc, updateDoc, deleteDoc, orderBy } from 'firebase/firestore';
-import { FaUsers, FaCalendarCheck, FaSpinner, FaCheckCircle, FaTimesCircle, FaTrash, FaBell, FaKey, FaEnvelope } from 'react-icons/fa';
+import { FaUsers, FaCalendarCheck, FaSpinner, FaCheckCircle, FaTimesCircle, FaTrash, FaBell, FaKey, FaEnvelope, FaShieldAlt } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 
 export default function AdminDashboard() {
@@ -13,7 +13,7 @@ export default function AdminDashboard() {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('appointments');
-  const { currentUser, isAdmin, adminCodeVerified } = useAuth();
+  const { currentUser, isAdmin, adminCodeVerified, isSuperAdmin } = useAuth();
   const { darkMode } = useTheme();
   const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications();
   const navigate = useNavigate();
@@ -134,21 +134,14 @@ export default function AdminDashboard() {
             Admin{' '}
             <span className={darkMode ? 'text-cyan-300' : 'text-cyan-800'}>Dashboard</span>
           </h1>
-          {currentUser && (isAdmin || adminCodeVerified) ? (
+          {isSuperAdmin && (
             <button
               onClick={() => navigate('/change-admin-code')}
-              className="flex items-center space-x-2 px-4 py-2 bg-cyan-800 text-white rounded-lg hover:bg-cyan-700 transition-colors cursor-pointer"
+              className="group relative flex items-center space-x-2 px-5 py-2.5 bg-gradient-to-r from-cyan-700 to-cyan-800 text-white rounded-xl hover:from-cyan-600 hover:to-cyan-700 transition-all duration-300 shadow-lg hover:shadow-cyan-500/25 cursor-pointer overflow-hidden"
             >
-              <FaKey />
-              <span>Change Admin Code</span>
-            </button>
-          ) : (
-            <button
-              onClick={() => navigate('/login', { state: { redirectToChangeCode: true } })}
-              className="flex items-center space-x-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors cursor-pointer"
-            >
-              <FaKey />
-              <span>Change Admin Code</span>
+              <div className="absolute inset-0 bg-white/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
+              <FaShieldAlt className="relative z-10" />
+              <span className="relative z-10 font-medium">Change Admin Code</span>
             </button>
           )}
         </div>

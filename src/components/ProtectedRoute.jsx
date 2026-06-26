@@ -39,6 +39,44 @@ export function AdminOnlyRoute({ children }) {
   return children;
 }
 
+export function AdminEmailOnlyRoute({ children }) {
+  const { currentUser, isAdmin, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-cyan-800"></div>
+      </div>
+    );
+  }
+
+  // Only allow the user logged in with the specific admin email (headhead@gmail.com)
+  // This is stricter than AdminOnlyRoute — adminCodeVerified users cannot access this
+  if (!currentUser || !isAdmin || currentUser.email !== 'headhead@gmail.com') {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
+}
+
+export function SuperAdminRoute({ children }) {
+  const { currentUser, isSuperAdmin, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-cyan-800"></div>
+      </div>
+    );
+  }
+
+  if (!currentUser || !isSuperAdmin) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
+}
+
 export function AdminRoute({ children }) {
   const { currentUser, isAdmin, adminCodeVerified, loading } = useAuth();
 

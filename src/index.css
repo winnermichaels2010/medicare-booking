@@ -93,6 +93,28 @@
   }
 }
 
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes slideUpFade {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulseRing {
+  0% { transform: scale(0.95); opacity: 0.7; }
+  50% { transform: scale(1.05); opacity: 0.3; }
+  100% { transform: scale(0.95); opacity: 0.7; }
+}
+
+@keyframes borderGlow {
+  0%, 100% { border-color: rgba(6, 182, 212, 0.3); box-shadow: 0 0 0 0 rgba(6, 182, 212, 0); }
+  50% { border-color: rgba(6, 182, 212, 0.8); box-shadow: 0 0 15px 2px rgba(6, 182, 212, 0.2); }
+}
+
 @keyframes slideDown {
   from {
     opacity: 0;
@@ -139,6 +161,23 @@
 
 .animate-bounce-subtle {
   animation: bounceSubtle 2s ease-in-out infinite;
+}
+
+.animate-gradientShift {
+  animation: gradientShift 6s ease infinite;
+  background-size: 200% 200%;
+}
+
+.animate-slideUpFade {
+  animation: slideUpFade 0.5s ease-out forwards;
+}
+
+.animate-pulseRing {
+  animation: pulseRing 2s ease-in-out infinite;
+}
+
+.animate-borderGlow {
+  animation: borderGlow 2s ease-in-out infinite;
 }
 
 /* Stagger delays */

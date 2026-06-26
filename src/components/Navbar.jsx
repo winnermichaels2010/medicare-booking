@@ -11,7 +11,7 @@ export default function Navbar() {
   const [adminCode, setAdminCode] = useState('');
   const [adminCodeError, setAdminCodeError] = useState('');
   const [adminCodeLoading, setAdminCodeLoading] = useState(false);
-  const { currentUser, userData, isAdmin, adminCodeVerified, verifyAdminCode, logout } = useAuth();
+    const { currentUser, userData, isAdmin, adminCodeVerified, isSuperAdmin, verifyAdminCode, logout } = useAuth();
   const { darkMode, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
@@ -121,7 +121,7 @@ export default function Navbar() {
   if (isAdminActive) {
     navLinks.push({ name: 'Admin Dashboard', path: '/admin' });
     navLinks.push({ name: 'Manage Slots', path: '/manage-slots' });
-    if (currentUser && (isAdmin || adminCodeVerified)) {
+    if (isSuperAdmin) {
       navLinks.push({ name: 'Change Code', path: '/change-admin-code' });
     }
   } else if (currentUser) {
@@ -387,3 +387,4 @@ export default function Navbar() {
     </nav>
   );
 }
+

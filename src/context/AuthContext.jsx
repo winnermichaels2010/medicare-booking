@@ -5,6 +5,7 @@ import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 
 const DEFAULT_ADMIN_CODE = '#--2236?//';
 const ADMIN_EMAIL = 'headhead@gmail.com';
+const SUPER_ADMIN_EMAIL = 'headhead@gmail.com';
 
 const AuthContext = createContext();
 
@@ -13,6 +14,7 @@ export function AuthProvider({ children }) {
   const [userData, setUserData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [adminCodeVerified, setAdminCodeVerified] = useState(() => {
     return sessionStorage.getItem('adminCodeVerified') === 'true';
   });
@@ -27,6 +29,7 @@ export function AuthProvider({ children }) {
         
         // Auto-detect admin by email
         const isAdminUser = userEmail === ADMIN_EMAIL;
+        const isSuperAdminUser = userEmail === SUPER_ADMIN_EMAIL;
 
         if (docSnap.exists()) {
           const data = docSnap.data();
@@ -56,9 +59,11 @@ export function AuthProvider({ children }) {
           });
           setIsAdmin(isAdminUser);
         }
+        setIsSuperAdmin(isSuperAdminUser);
       } else {
         setUserData(null);
         setIsAdmin(false);
+        setIsSuperAdmin(false);
       }
       setLoading(false);
     });
@@ -84,6 +89,7 @@ export function AuthProvider({ children }) {
       await signOut(auth);
       setUserData(null);
       setIsAdmin(false);
+      setIsSuperAdmin(false);
       setAdminCodeVerified(false);
       sessionStorage.removeItem('adminCodeVerified');
     } catch (error) {
@@ -142,6 +148,7 @@ export function AuthProvider({ children }) {
     userData,
     loading,
     isAdmin,
+    isSuperAdmin,
     adminCodeVerified,
     loginWithGoogle,
     logout,

@@ -15,7 +15,7 @@ import AdminDashboard from './pages/AdminDashboard';
 import ChangeAdminCode from './pages/ChangeAdminCode';
 import ManageSlots from './pages/ManageSlots';
 import NotFound from './pages/NotFound';
-import { ProtectedRoute, AdminRoute, AdminOnlyRoute } from './components/ProtectedRoute';
+import { ProtectedRoute, AdminRoute, AdminOnlyRoute, AdminEmailOnlyRoute, SuperAdminRoute } from './components/ProtectedRoute';
 
 function App() {
   return (
@@ -57,9 +57,9 @@ function App() {
                 <Route
                   path="/change-admin-code"
                   element={
-                    <AdminOnlyRoute>
+                    <SuperAdminRoute>
                       <ChangeAdminCode />
-                    </AdminOnlyRoute>
+                    </SuperAdminRoute>
                   }
                 />
                 <Route
